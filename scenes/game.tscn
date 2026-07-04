@@ -1,0 +1,105 @@
+[gd_scene load_steps=16 format=3 uid="uid://cmqxi1y74i1g7"]
+
+[ext_resource type="Script" uid="uid://ci3dm0ocqss4t" path="res://scripts/GameManager.cs" id="1_gm"]
+[ext_resource type="Script" uid="uid://l348udc8hwyv" path="res://scripts/config/LevelConfig.cs" id="2_lc"]
+[ext_resource type="Script" uid="uid://dqnid2caprug4" path="res://scripts/board/BoardManager.cs" id="3_bm"]
+[ext_resource type="Script" uid="uid://kpxtdloyq34e" path="res://scripts/factory/ElementFactory.cs" id="4_ef"]
+[ext_resource type="Script" uid="uid://pjnymvc8sjpj" path="res://scripts/ui/TargetTracker.cs" id="5_tt"]
+[ext_resource type="Texture2D" uid="uid://dejtfl3gadho1" path="res://assets/textures/ui/bg.jpg" id="6_bg"]
+[ext_resource type="Texture2D" uid="uid://dbtlijlw0t6r4" path="res://assets/textures/ui/ui_progress_1.png" id="7_ui"]
+[ext_resource type="Script" uid="uid://qvfj7v1di8v0" path="res://scripts/ui/BoardView.cs" id="9_bv"]
+[ext_resource type="Script" uid="uid://dg7jyagx1jqty" path="res://scripts/effects/EffectSystem.cs" id="10_es"]
+[ext_resource type="Script" uid="uid://dslrsf7mm8xcb" path="res://scripts/gameplay/SwapController.cs" id="11_sc"]
+[ext_resource type="Script" uid="uid://ux6siyeu086s" path="res://scripts/ui/UIManager.cs" id="12_um"]
+[ext_resource type="Script" uid="uid://be0pwayfvwtxp" path="res://scripts/ui/TopBarUI.cs" id="13_tb"]
+[ext_resource type="Script" uid="uid://6bww4c0oy1hi" path="res://scripts/ui/FeedbackUI.cs" id="14_fu"]
+[ext_resource type="Script" uid="uid://cebtjwp67twed" path="res://scripts/ui/WinPanel.cs" id="15_wp"]
+[ext_resource type="Script" uid="uid://d1ct1h6w8njs1" path="res://scripts/ui/PauseMenu.cs" id="16_pm"]
+
+[node name="Game" type="Node2D"]
+script = ExtResource("1_gm")
+
+[node name="LevelConfig" type="Node" parent="."]
+script = ExtResource("2_lc")
+
+[node name="CameraRig" type="Node2D" parent="."]
+position = Vector2(480, 270)
+
+[node name="Camera2D" type="Camera2D" parent="CameraRig"]
+
+[node name="DesktopBg" type="Sprite2D" parent="CameraRig"]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("6_bg")
+
+[node name="BoardNode" type="Node2D" parent="CameraRig"]
+position = Vector2(-225, -175)
+
+[node name="BoardView" type="Node2D" parent="CameraRig/BoardNode"]
+script = ExtResource("9_bv")
+
+[node name="EffectSystem" type="Node" parent="CameraRig/BoardNode"]
+script = ExtResource("10_es")
+
+[node name="BoardManager" type="Node2D" parent="CameraRig/BoardNode"]
+script = ExtResource("3_bm")
+
+[node name="ElementFactory" type="Node" parent="CameraRig/BoardNode"]
+script = ExtResource("4_ef")
+
+[node name="SwapController" type="Node2D" parent="CameraRig/BoardNode"]
+script = ExtResource("11_sc")
+
+[node name="UINode" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TargetBarBg" type="Sprite2D" parent="UINode"]
+position = Vector2(472, 48)
+scale = Vector2(0.576271, 0.592233)
+texture = ExtResource("7_ui")
+
+[node name="TargetTracker" type="Node" parent="UINode"]
+script = ExtResource("5_tt")
+
+[node name="TargetLabel" type="Label" parent="UINode/TargetTracker"]
+offset_left = 371.0
+offset_top = 30.0
+offset_right = 571.0
+offset_bottom = 70.0
+theme_override_font_sizes/font_size = 24
+text = "目标: 0/33"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="UIManager" type="Node" parent="UINode"]
+script = ExtResource("12_um")
+
+[node name="TopBarUI" type="Node" parent="UINode"]
+script = ExtResource("13_tb")
+
+[node name="FeedbackUI" type="Node" parent="UINode"]
+script = ExtResource("14_fu")
+
+[node name="ComboLabel" type="Label" parent="UINode/FeedbackUI"]
+offset_right = 960.0
+offset_bottom = 540.0
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WinPanel" type="Control" parent="UINode"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_wp")
+
+[node name="PauseMenu" type="Control" parent="UINode"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("16_pm")

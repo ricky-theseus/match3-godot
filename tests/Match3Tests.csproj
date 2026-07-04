@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 引用 Godot 运行时程序集（提供 Godot 类型桩） -->
+    <Reference Include="GodotSharp">
+      <HintPath>..\.godot\mono\temp\bin\Debug\GodotSharp.dll</HintPath>
+    </Reference>
+    <!-- 引用主项目编译输出 -->
+    <Reference Include="Match3Godot">
+      <HintPath>..\.godot\mono\temp\bin\Debug\Match3Godot.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

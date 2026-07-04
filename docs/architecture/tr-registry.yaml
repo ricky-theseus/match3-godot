@@ -1,0 +1,293 @@
+# TR 注册表 — 技术需求追踪
+# 最后更新: 2026-06-30
+# 版本: 1.0
+
+version: "1.0"
+last_updated: "2026-06-30"
+
+requirements:
+  # 关卡配置系统
+  - id: TR-LC-001
+    gdd: level-config.md
+    system: 关卡配置
+    requirement: "通过 GD.Load<JsonData>() 加载 JSON"
+    domain: 资源
+    status: active
+
+  - id: TR-LC-002
+    gdd: level-config.md
+    system: 关卡配置
+    requirement: "LevelData 数据结构（棋盘尺寸、目标位置、道具配置等）"
+    domain: 数据
+    status: active
+
+  - id: TR-LC-003
+    gdd: level-config.md
+    system: 关卡配置
+    requirement: "状态机: 空闲 → 加载中 → 就绪 → 错误"
+    domain: 核心
+    status: active
+
+  # 元素工厂系统
+  - id: TR-EF-001
+    gdd: element-factory.md
+    system: 元素工厂
+    requirement: "类型到预制体的映射表（9 种类型）"
+    domain: 资源
+    status: active
+
+  - id: TR-EF-002
+    gdd: element-factory.md
+    system: 元素工厂
+    requirement: "CreateItem(type, row, col, parent) → ItemBase"
+    domain: 核心
+    status: active
+
+  - id: TR-EF-003
+    gdd: element-factory.md
+    system: 元素工厂
+    requirement: "ReturnItemToPool(item) → 销毁节点"
+    domain: 核心
+    status: active
+
+  # 棋盘系统
+  - id: TR-BS-001
+    gdd: board-system.md
+    system: 棋盘系统
+    requirement: "8x9 ItemBase[,] 二维数组"
+    domain: 数据
+    status: active
+
+  - id: TR-BS-002
+    gdd: board-system.md
+    system: 棋盘系统
+    requirement: "增删改查: GetElement/SetElement/SwapElements/RemoveElement"
+    domain: 核心
+    status: active
+
+  - id: TR-BS-003
+    gdd: board-system.md
+    system: 棋盘系统
+    requirement: "处理中状态拒绝外部交换请求"
+    domain: 核心
+    status: active
+
+  - id: TR-BS-004
+    gdd: board-system.md
+    system: 棋盘系统
+    requirement: "胜利条件判定委托给目标触发系统"
+    domain: 核心
+    status: active
+
+  # 游戏管理器
+  - id: TR-GM-001
+    gdd: game-manager.md
+    system: 游戏管理器
+    requirement: "有限状态机: 加载中/初始化/空闲/处理中/胜利/失败/暂停"
+    domain: 核心
+    status: active
+
+  - id: TR-GM-002
+    gdd: game-manager.md
+    system: 游戏管理器
+    requirement: "初始化顺序: 配置 → 棋盘 → 子系统 → UI → 初始匹配检测"
+    domain: 核心
+    status: active
+
+  - id: TR-GM-003
+    gdd: game-manager.md
+    system: 游戏管理器
+    requirement: "主循环由交换系统的回调驱动"
+    domain: 核心
+    status: active
+
+  # 三消检测
+  - id: TR-MD-001
+    gdd: match-detection.md
+    system: 三消检测
+    requirement: "横向 + 纵向扫描连续 ≥3 个相同类型元素"
+    domain: 逻辑
+    status: active
+
+  - id: TR-MD-002
+    gdd: match-detection.md
+    system: 三消检测
+    requirement: "仅 4 种普通元素参与检测；行李箱/道具不参与"
+    domain: 逻辑
+    status: active
+
+  - id: TR-MD-003
+    gdd: match-detection.md
+    system: 三消检测
+    requirement: "返回 MatchGroup[]（只检测不消除）"
+    domain: 逻辑
+    status: active
+
+  # 交换系统
+  - id: TR-SW-001
+    gdd: swap-system.md
+    system: 交换系统
+    requirement: "触摸输入（InputEventScreenTouch）+ 20px 滑动阈值"
+    domain: 输入
+    status: active
+
+  - id: TR-SW-002
+    gdd: swap-system.md
+    system: 交换系统
+    requirement: "屏幕坐标转网格坐标"
+    domain: 输入
+    status: active
+
+  - id: TR-SW-003
+    gdd: swap-system.md
+    system: 交换系统
+    requirement: "有效性判定: 产生三消或触发道具"
+    domain: 逻辑
+    status: active
+
+  - id: TR-SW-004
+    gdd: swap-system.md
+    system: 交换系统
+    requirement: "无效交换严格回退（Rule A）"
+    domain: 逻辑
+    status: active
+
+  # 目标触发
+  - id: TR-TT-001
+    gdd: target-trigger.md
+    system: 目标触发
+    requirement: "相邻触发（Rule A）: 检查消除位置的 4 个相邻格"
+    domain: 逻辑
+    status: active
+
+  - id: TR-TT-002
+    gdd: target-trigger.md
+    system: 目标触发
+    requirement: "连锁触发（Rule C）: 连锁反应中同样适用相邻触发"
+    domain: 逻辑
+    status: active
+
+  - id: TR-TT-003
+    gdd: target-trigger.md
+    system: 目标触发
+    requirement: "使用 HashSet 去重防止同时触发重复计数"
+    domain: 逻辑
+    status: active
+
+  # 道具系统
+  - id: TR-PU-001
+    gdd: powerup-system.md
+    system: 道具系统
+    requirement: "匹配生成4种道具: 横向火箭(整行)、纵向火箭(整列)、炸弹(3x3)、螺旋炸弹(2x2+飞行)"
+    domain: 逻辑
+    status: active
+
+  - id: TR-PU-002
+    gdd: powerup-system.md
+    system: 道具系统
+    requirement: "不直接消除行李箱；通过相邻触发机制收集"
+    domain: 逻辑
+    status: active
+
+  - id: TR-PU-003
+    gdd: powerup-system.md
+    system: 道具系统
+    requirement: "范围内的其他道具被消除但不触发（防止连锁爆炸）"
+    domain: 逻辑
+    status: active
+
+  # 重力填充
+  - id: TR-GF-001
+    gdd: gravity-fill.md
+    system: 重力填充
+    requirement: "逐列重力下落；行李箱不受重力影响"
+    domain: 逻辑
+    status: active
+
+  - id: TR-GF-002
+    gdd: gravity-fill.md
+    system: 重力填充
+    requirement: "填充仅生成随机普通元素（不生成道具）"
+    domain: 逻辑
+    status: active
+
+  - id: TR-GF-003
+    gdd: gravity-fill.md
+    system: 重力填充
+    requirement: "返回位移数据 + 新元素数据供动画使用"
+    domain: 数据
+    status: active
+
+  # 连锁反应
+  - id: TR-CR-001
+    gdd: chain-reaction.md
+    system: 连锁反应
+    requirement: "核心循环: 检测 → 消除 → 触发 → 重力 → 填充 → 重复"
+    domain: 核心
+    status: active
+
+  - id: TR-CR-002
+    gdd: chain-reaction.md
+    system: 连锁反应
+    requirement: "最大连锁次数 MAX_CHAIN_REACTION = 10"
+    domain: 核心
+    status: active
+
+  - id: TR-CR-003
+    gdd: chain-reaction.md
+    system: 连锁反应
+    requirement: "道具效果在标准循环之前先执行"
+    domain: 核心
+    status: active
+
+  # UI系统
+  - id: TR-UI-001
+    gdd: ui-system.md
+    system: UI系统
+    requirement: "顶部栏: X / 36 计数器 + 缩放动画"
+    domain: UI
+    status: active
+
+  - id: TR-UI-002
+    gdd: ui-system.md
+    system: UI系统
+    requirement: "反馈UI: Combo xN 浮动文字（从 2 开始显示）"
+    domain: UI
+    status: active
+
+  - id: TR-UI-003
+    gdd: ui-system.md
+    system: UI系统
+    requirement: "胜利面板 + 暂停菜单"
+    domain: UI
+    status: active
+
+  - id: TR-UI-004
+    gdd: ui-system.md
+    system: UI系统
+    requirement: "棋盘视图: 数据 → 视觉节点映射"
+    domain: UI
+    status: active
+
+  # 特效系统
+  - id: TR-FX-001
+    gdd: effects-system.md
+    system: 特效系统
+    requirement: "9 个动画接口，全部返回 Task"
+    domain: 动画
+    status: active
+
+  - id: TR-FX-002
+    gdd: effects-system.md
+    system: 特效系统
+    requirement: "动画时长为唯一权威数据源"
+    domain: 动画
+    status: active
+
+  - id: TR-FX-003
+    gdd: effects-system.md
+    system: 特效系统
+    requirement: "粒子系统未绑定时降级为简单动画"
+    domain: 动画
+    status: active
+

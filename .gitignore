@@ -1,0 +1,20 @@
+# Godot
+.godot
+*.import
+
+# C# build
+bin/
+obj/
+
+# Screenshots (godogen convention)
+screenshots
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vs/
+.vscode/
+*.suo
+*.user
