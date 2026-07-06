@@ -23,8 +23,17 @@ public partial class ElementFactory : Node
         [GameConstants.ElementType.SpiralBomb] = "res://assets/textures/powerups/royal_leaves_feiji.png",
     };
 
+    private static readonly Dictionary<GameConstants.ElementType, string> MohuTextureMap = new()
+    {
+        [GameConstants.ElementType.RocketH] = "res://assets/textures/effects/royal_leaves_heng_mohu.png",
+        [GameConstants.ElementType.RocketV] = "res://assets/textures/effects/royal_leaves_shu_mohu.png",
+        [GameConstants.ElementType.Bomb] = "res://assets/textures/effects/royal_leaves_zhadan_mohu.png",
+        [GameConstants.ElementType.SpiralBomb] = "res://assets/textures/effects/royal_leaves_feiji_mohu.png",
+    };
+
     // 缓存已加载的贴图
     private Dictionary<GameConstants.ElementType, Texture2D> _textureCache = new();
+    private Dictionary<GameConstants.ElementType, Texture2D> _mohuCache = new();
 
     public override void _Ready()
     {
@@ -41,7 +50,19 @@ public partial class ElementFactory : Node
                 GD.PrintErr($"[ElementFactory] 贴图加载失败: {kvp.Value}");
             }
         }
-        GD.Print($"[ElementFactory] 预制体映射已建立 ({_textureCache.Count} 种)");
+        foreach (var kvp in MohuTextureMap)
+        {
+            var tex = GD.Load<Texture2D>(kvp.Value);
+            if (tex != null)
+            {
+                _mohuCache[kvp.Key] = tex;
+            }
+            else
+            {
+                GD.PrintErr($"[ElementFactory] 莫胡贴图加载失败: {kvp.Value}");
+            }
+        }
+        GD.Print($"[ElementFactory] 预制体映射已建立 ({_textureCache.Count} 种, {_mohuCache.Count} 莫胡)");
     }
 
     /// <summary>
@@ -84,6 +105,18 @@ public partial class ElementFactory : Node
 
         parent.AddChild(item);
         return item;
+    }
+
+    public Texture2D GetMohuTexture(GameConstants.ElementType type)
+    {
+        _mohuCache.TryGetValue(type, out var tex);
+        return tex;
+    }
+
+    public Texture2D GetNormalTexture(GameConstants.ElementType type)
+    {
+        _textureCache.TryGetValue(type, out var tex);
+        return tex;
     }
 
     /// <summary>

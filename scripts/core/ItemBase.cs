@@ -8,6 +8,8 @@ using Godot;
 /// </summary>
 public partial class ItemBase : Node2D
 {
+    private Sprite2D _sprite;
+
     /// <summary>元素类型</summary>
     public GameConstants.ElementType ElementType { get; private set; }
 
@@ -22,6 +24,13 @@ public partial class ItemBase : Node2D
 
     /// <summary>是否可被三消消除</summary>
     public bool IsEliminable { get; set; }
+
+    public Sprite2D GetSprite()
+    {
+        if (_sprite == null)
+            _sprite = GetNode<Sprite2D>("Sprite");
+        return _sprite;
+    }
 
     /// <summary>
     /// 初始化元素的基本属性。

@@ -124,7 +124,7 @@ public partial class GameManager : Node2D
 
         // 6. 初始化交换控制器
         _swapController = boardNode.GetNode<SwapController>("SwapController");
-        _swapController.Init(_boardManager, _matchDetector, _effectSystem, _powerupSystem);
+        _swapController.Init(_boardManager, _matchDetector, _effectSystem, _powerupSystem, _elementFactory);
 
         // 7. 初始化连锁反应系统
         _chainReaction = new ChainReactionSystem();

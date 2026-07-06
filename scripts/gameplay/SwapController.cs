@@ -13,9 +13,11 @@ public partial class SwapController : Node2D
     private MatchDetector _matchDetector;
     private EffectSystem _effectSystem;
     private PowerupSystem _powerupSystem;
+    private ElementFactory _elementFactory;
 
     private bool _isEnabled;
     private bool _isTouching;
+    private bool _isTouchingPowerup;
     private bool _isProcessingSwap;
     private Vector2 _touchStartPos;
     private GridPosition _touchStartGrid;
@@ -25,14 +27,16 @@ public partial class SwapController : Node2D
     /// <summary>
     /// 初始化，注入依赖。
     /// </summary>
-    public void Init(BoardManager board, MatchDetector matchDetector, EffectSystem effectSystem, PowerupSystem powerupSystem)
+    public void Init(BoardManager board, MatchDetector matchDetector, EffectSystem effectSystem, PowerupSystem powerupSystem, ElementFactory elementFactory)
     {
         _board = board;
         _matchDetector = matchDetector;
         _effectSystem = effectSystem;
         _powerupSystem = powerupSystem;
+        _elementFactory = elementFactory;
         _isEnabled = false;
         _isTouching = false;
+        _isTouchingPowerup = false;
         _isProcessingSwap = false;
         GD.Print("[SwapController] 初始化完成");
     }
@@ -61,6 +65,7 @@ public partial class SwapController : Node2D
     {
         _isEnabled = false;
         _isTouching = false;
+        _isTouchingPowerup = false;
         GD.Print("[SwapController] 已禁用");
     }
 
@@ -119,6 +124,20 @@ public partial class SwapController : Node2D
         _touchStartPos = screenPos;
         _touchStartGrid = new GridPosition(row, col);
         _isTouching = true;
+        _isTouchingPowerup = false;
+
+        var item = _board.GetElement(row, col);
+        if (item != null && IsPowerupType(item.ElementType))
+        {
+            _isTouchingPowerup = true;
+            var mohuTex = _elementFactory.GetMohuTexture(item.ElementType);
+            if (mohuTex != null)
+            {
+                var sprite = item.GetSprite();
+                if (sprite != null)
+                    sprite.Texture = mohuTex;
+            }
+        }
 
         GD.Print($"[SwapController] 触摸开始: 屏幕({screenPos.X:F1},{screenPos.Y:F1}) 网格({row},{col})");
     }
@@ -192,6 +211,19 @@ public partial class SwapController : Node2D
         {
             GD.Print("[SwapController] 元素不可移动，忽略");
             return;
+        }
+
+        // 如果是道具触摸，先还原贴图再交换
+        if (_isTouchingPowerup && startItem != null)
+        {
+            var normalTex = _elementFactory.GetNormalTexture(startItem.ElementType);
+            if (normalTex != null)
+            {
+                var sprite = startItem.GetSprite();
+                if (sprite != null)
+                    sprite.Texture = normalTex;
+            }
+            _isTouchingPowerup = false;
         }
 
         GD.Print($"[SwapController] 滑动交换: ({_touchStartGrid.Row},{_touchStartGrid.Col}) -> ({targetGrid.Row},{targetGrid.Col})");
