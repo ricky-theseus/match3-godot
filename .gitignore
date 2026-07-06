@@ -13,6 +13,13 @@ screenshots
 .DS_Store
 Thumbs.db
 
+# AI 配置
+.claude/
+CLAUDE.md
+
+# MCP
+addons/godot-mcp/
+
 # IDE
 .vs/
 .vscode/
