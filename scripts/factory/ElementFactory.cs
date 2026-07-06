@@ -25,7 +25,7 @@ public partial class ElementFactory : Node
 
     private static readonly Dictionary<GameConstants.ElementType, string> MohuTextureMap = new()
     {
-        [GameConstants.ElementType.RocketH] = "res://assets/textures/effects/royal_leaves_heng_mohu.png",
+        [GameConstants.ElementType.RocketH] = "res://assets/textures/effects/royal_leaves_shu_mohu.png",
         [GameConstants.ElementType.RocketV] = "res://assets/textures/effects/royal_leaves_shu_mohu.png",
         [GameConstants.ElementType.Bomb] = "res://assets/textures/effects/royal_leaves_zhadan_mohu.png",
         [GameConstants.ElementType.SpiralBomb] = "res://assets/textures/effects/royal_leaves_feiji_mohu.png",
