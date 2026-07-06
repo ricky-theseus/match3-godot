@@ -4,11 +4,7 @@ Godot 4.4.1 + C#（.NET 8.0）开发的手机/网页三消游戏。玩家通过�
 
 ## 快速开始
 
-```bash
-# 用 Godot 4.4.1 mono 版打开项目根目录
-D:\QuestProj\godot441\Godot_v4.4.1-stable_mono_win64.exe --path .
-# 按 F5 运行
-```
+在 Godot 4.4.1 mono 版中打开本项目根目录，按 **F5** 运行。
 
 ## 架构概览
 
