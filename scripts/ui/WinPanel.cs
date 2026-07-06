@@ -100,16 +100,26 @@ public partial class WinPanel : Control
     }
 
     /// <summary>
-    /// 显示胜利面板，传入步数和连锁统计。
+    /// 显示胜利面板。
     /// </summary>
-    public void Show(int totalSteps, int chainCount)
+    public void Show(int totalSteps, int chainCount, bool isGameComplete = false)
     {
+        if (_titleLabel != null)
+        {
+            _titleLabel.Text = isGameComplete ? "恭喜通关!" : "关卡完成!";
+        }
         if (_statsLabel != null)
         {
-            _statsLabel.Text = $"总步数: {totalSteps}\n最大连锁: {chainCount}";
+            _statsLabel.Text = isGameComplete
+                ? "你已通过全部关卡！"
+                : $"总步数: {totalSteps}\n最大连锁: {chainCount}";
+        }
+        if (_nextLevelButton != null)
+        {
+            _nextLevelButton.Visible = !isGameComplete;
         }
         Visible = true;
-        GD.Print("[WinPanel] 显示胜利界面");
+        GD.Print($"[WinPanel] 显示胜利界面 ({(isGameComplete ? "通关" : "关卡完成")})");
     }
 
     /// <summary>

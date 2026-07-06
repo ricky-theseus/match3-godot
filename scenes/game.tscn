@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://cmqxi1y74i1g7"]
+[gd_scene load_steps=17 format=3 uid="uid://cmqxi1y74i1g7"]
 
 [ext_resource type="Script" uid="uid://ci3dm0ocqss4t" path="res://scripts/GameManager.cs" id="1_gm"]
 [ext_resource type="Script" uid="uid://l348udc8hwyv" path="res://scripts/config/LevelConfig.cs" id="2_lc"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://6bww4c0oy1hi" path="res://scripts/ui/FeedbackUI.cs" id="14_fu"]
 [ext_resource type="Script" uid="uid://cebtjwp67twed" path="res://scripts/ui/WinPanel.cs" id="15_wp"]
 [ext_resource type="Script" uid="uid://d1ct1h6w8njs1" path="res://scripts/ui/PauseMenu.cs" id="16_pm"]
+[ext_resource type="Script" uid="uid://bdilxfxcm4t8q" path="res://scripts/ui/LosePanel.cs" id="17_lp"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_gm")
@@ -70,6 +71,14 @@ text = "目标: 0/33"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="StepsLabel" type="Label" parent="UINode"]
+offset_left = 16.0
+offset_top = 30.0
+offset_right = 200.0
+offset_bottom = 70.0
+theme_override_font_sizes/font_size = 24
+text = "步数: 30"
+
 [node name="UIManager" type="Node" parent="UINode"]
 script = ExtResource("12_um")
 
@@ -94,6 +103,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("15_wp")
+
+[node name="LosePanel" type="Control" parent="UINode"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("17_lp")
 
 [node name="PauseMenu" type="Control" parent="UINode"]
 layout_mode = 3

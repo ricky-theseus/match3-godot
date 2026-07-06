@@ -60,21 +60,34 @@ public class PowerupSystem
                 break;
 
             case GameConstants.ElementType.SpiralBomb:
-                // 2x2 范围，边界检查
-                var offsets = new (int dr, int dc)[]
+            {
+                // 十字一格：炸弹自身位置上下左右（先执行）
+                int[] dr = { -1, 1, 0, 0 };
+                int[] dc = { 0, 0, -1, 1 };
+                for (int i = 0; i < 4; i++)
                 {
-                    (0, 0), (0, 1), (1, 0), (1, 1)
-                };
-                foreach (var (dr, dc) in offsets)
+                    int cr = pos.Row + dr[i];
+                    int cc = pos.Col + dc[i];
+                    if (_board.IsInBounds(cr, cc))
+                        positions.Add(new GridPosition(cr, cc));
+                }
+                // 飞落目标：随机选择一个非空格（在列表最后）
+                var candidates = new List<GridPosition>();
+                for (int r = 0; r < _board.Rows; r++)
                 {
-                    int r = pos.Row + dr;
-                    int c = pos.Col + dc;
-                    if (_board.IsInBounds(r, c))
+                    for (int c = 0; c < _board.Cols; c++)
                     {
-                        positions.Add(new GridPosition(r, c));
+                        if (_board.GetElement(r, c) != null && !(r == pos.Row && c == pos.Col))
+                            candidates.Add(new GridPosition(r, c));
                     }
                 }
+                if (candidates.Count > 0)
+                {
+                    int targetIdx = (pos.Row * 7 + pos.Col * 13) % candidates.Count;
+                    positions.Add(candidates[targetIdx]);
+                }
                 break;
+            }
 
             default:
                 GD.PrintErr($"[PowerupSystem] 未知道具类型: {powerupType}");
@@ -89,8 +102,14 @@ public class PowerupSystem
     /// 范围内其他道具被消除但不触发（螺旋炸弹落点例外）。
     /// 返回被移除的位置列表。
     /// </summary>
-    public List<GridPosition> ExecutePowerupEffect(GameConstants.ElementType powerupType, GridPosition pos)
+    public List<GridPosition> ExecutePowerupEffect(GameConstants.ElementType powerupType, GridPosition pos, int depth = 0)
     {
+        if (depth > 10)
+        {
+            GD.PrintErr("[PowerupSystem] 道具链式触发深度超过 10，终止");
+            return new List<GridPosition>();
+        }
+
         var affected = GetAffectedPositions(powerupType, pos);
         var removed = new List<GridPosition>();
 
@@ -107,17 +126,13 @@ public class PowerupSystem
                 removed.Add(targetPos);
                 GD.Print($"[PowerupSystem] 移除元素: ({targetPos.Row},{targetPos.Col}) = {item.ElementType}");
             }
-            // 道具被消除但不触发（IsEliminable=false）
-            // 螺旋炸弹落点例外：如果落点有其他道具，触发该道具效果
-            else if (powerupType == GameConstants.ElementType.SpiralBomb &&
-                     IsPowerupType(item.ElementType) &&
-                     targetPos != pos)
+            // 道具被消除 → 自动触发被消除道具的效果（链式触发）
+            else if (IsPowerupType(item.ElementType) && targetPos != pos)
             {
                 _board.RemoveElement(targetPos.Row, targetPos.Col);
                 removed.Add(targetPos);
-                GD.Print($"[PowerupSystem] 螺旋炸弹触发连锁道具: ({targetPos.Row},{targetPos.Col}) = {item.ElementType}");
-                // 递归触发该道具效果
-                var chainRemoved = ExecutePowerupEffect(item.ElementType, targetPos);
+                GD.Print($"[PowerupSystem] 道具效果触发连锁道具: ({targetPos.Row},{targetPos.Col}) = {item.ElementType}");
+                var chainRemoved = ExecutePowerupEffect(item.ElementType, targetPos, depth + 1);
                 removed.AddRange(chainRemoved);
             }
         }
@@ -139,26 +154,22 @@ public class PowerupSystem
         if (matchGroup == null || matchGroup.Positions.Count < 3)
             return null;
 
+        // Square（2x2）不应生成火箭，由 Detect2x2Match 处理为 SpiralBomb
+        if (matchGroup.Direction == MatchGroup.MatchDirection.Square)
+            return null;
+
         int count = matchGroup.Positions.Count;
 
-        // 5连及以上直线不生成道具
-        if (count >= 5)
-        {
-            GD.Print($"[PowerupSystem] {count}连直线，不生成道具");
-            return null;
-        }
-
-        // 4连：生成火箭道具
-        if (count == 4)
+        // 4连及以上直线：生成火箭道具（横向变 RocketH，纵向变 RocketV）
+        if (count >= 4)
         {
             var powerupType = matchGroup.Direction == MatchGroup.MatchDirection.Horizontal
                 ? GameConstants.ElementType.RocketH
                 : GameConstants.ElementType.RocketV;
 
-            // 位置为匹配中心（4连取中间偏左/上，索引1）
-            var centerPos = matchGroup.Positions[1];
+            var centerPos = count == 4 ? matchGroup.Positions[1] : matchGroup.Positions[count / 2];
 
-            GD.Print($"[PowerupSystem] 4连生成道具: {powerupType} 位置({centerPos.Row},{centerPos.Col})");
+            GD.Print($"[PowerupSystem] {count}连生成道具: {powerupType} 位置({centerPos.Row},{centerPos.Col})");
             return (powerupType, centerPos);
         }
 
@@ -216,6 +227,17 @@ public class PowerupSystem
     /// </summary>
     public (GameConstants.ElementType? PowerupType, GridPosition Position)? Detect2x2Match(List<MatchGroup> allMatches)
     {
+        // 优先检查 MatchDirection.Square 类型（由 MatchDetector 直接识别的 2x2）
+        foreach (var match in allMatches)
+        {
+            if (match.Direction == MatchGroup.MatchDirection.Square && match.Positions.Count >= 4)
+            {
+                var spiralPos = match.Positions[0]; // 左上角
+                GD.Print($"[PowerupSystem] Square 2x2方块道具生成: SpiralBomb 位置({spiralPos.Row},{spiralPos.Col})");
+                return (GameConstants.ElementType.SpiralBomb, spiralPos);
+            }
+        }
+
         var horizontalMatches = new List<MatchGroup>();
 
         foreach (var match in allMatches)

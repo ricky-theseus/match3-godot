@@ -7,7 +7,7 @@
 
 ## 概述
 
-连锁反应系统是整个游戏消除流程的编排者。它接收“消除开始”信号后，驱动完整的消除循环：检测匹配 → 生成道具（根据匹配形状）→ 消除元素 → 触发目标行李箱 → 重力下落 → 填充新元素 → 再次检测匹配 → 重复直到无新匹配。本系统不实现具体的检测、消除、触发或重力逻辑，而是按正确顺序调用各子系统的方法，管理异步动画等待，处理递归终止条件。
+连锁反应系统是整个游戏消除流程的编排者。它接收“消除开始”信号后，驱动完整的消除循环：检测匹配 → 生成道具（根据匹配形状）→ 消除元素 → 触发相邻目标行李箱 → 重力下落 → 填充新元素 → 再次检测匹配 → 重复直到无新匹配。本系统不实现具体的检测、消除、触发或重力逻辑，而是按正确顺序调用各子系统的方法，管理异步动画等待，处理递归终止条件。
 
 ## 玩家体验
 
@@ -49,11 +49,11 @@
      for each generation in powerupsToGenerate:
        boardManager.placePowerup(generation.position, generation.type)
      
-     // 步骤 7: 触发同行/同列目标行李箱
-     triggeredTargets = targetTrigger.findTriggeredTargets(eliminatedPositions)
-     if triggeredTargets 不为空:
-       targetTrigger.collectTargets(triggeredTargets)
-       await 播放收集动画(triggeredTargets)
+      // 步骤 7: 触发相邻目标行李箱（上下左右四邻格）
+      triggeredTargets = targetTrigger.findTriggeredTargets(eliminatedPositions)
+      if triggeredTargets 不为空:
+        targetTrigger.collectTargets(triggeredTargets)
+        await 播放收集动画(triggeredTargets)
      
      // 步骤 8: 重力下落 + 填充
      gravityResult = gravityFill.applyGravityAndFill()
@@ -67,7 +67,7 @@
 5. 道具触发的处理: 如果有效交换涉及道具，在步骤 1 之前先执行道具效果:
    - 获取道具受影响位置
    - 移除受影响位置的普通元素
-   - 触发同行/同列行李箱 (调用 target-trigger.findTriggeredTargets + collectTargets)
+    - 触发相邻行李箱 (调用 target-trigger.findTriggeredTargets + collectTargets)
    - **螺旋炸弹特殊处理**: 螺旋炸弹一段2x2消除后，执行二段效果（飞向随机位置，消除落点元素，若落点为道具则触发连锁）
    - 然后进入标准循环
 6. 道具组合触发: 如果有效交换涉及两个道具叠加:
@@ -163,7 +163,7 @@ maxTotalDuration = MAX_CHAIN_REACTION * 0.9 = 10 * 0.9 = 9s
 - **GIVEN** 消除+填充后产生新三消，**WHEN** 流程继续，**THEN** 再次消除，chainCount = 2
 - **GIVEN** 连续 3 轮连锁后无新匹配，**WHEN** 流程结束，**THEN** chainCount = 3，通知游戏管理器
 - **GIVEN** 达到 MAX_CHAIN_REACTION = 10，**WHEN** 仍有新匹配，**THEN** 终止循环，chainCount = 10
-- **GIVEN** 交换涉及 bomb 道具，**WHEN** 调用 processEliminationFlow()，**THEN** 先执行炸弹效果(3x3范围内普通元素消除，行李箱通过同行/同列触发收集)，再进入标准三消循环
+- **GIVEN** 交换涉及 bomb 道具，**WHEN** 调用 processEliminationFlow()，**THEN** 先执行炸弹效果(3x3范围内普通元素消除，行李箱通过相邻触发收集)，再进入标准三消循环
 - **GIVEN** 交换或点击触发 spiral_bomb 道具，**WHEN** 一段2x2消除完成，**THEN** 执行二段效果（飞向随机位置，消除落点元素，若落点为道具则触发连锁）
 - **GIVEN** 两个道具叠加组合，**WHEN** 调用 processEliminationFlow()，**THEN** 在目标位置同时触发两个道具效果，再进入标准循环
 - **GIVEN** 消除触发行李箱收集，**WHEN** 收集动画播放中，**THEN** 不开始重力下落(等待收集动画完成)

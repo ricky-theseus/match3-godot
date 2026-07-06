@@ -20,6 +20,10 @@ public partial class GameManager : Node2D
     private TargetTracker _targetTracker;
     private LevelData _levelData;
 
+    // 关卡追踪
+    private int _currentLevelId;
+    private const int MaxLevel = 3;
+
     // 步数追踪
     private int _remainingSteps;
 
@@ -74,7 +78,8 @@ public partial class GameManager : Node2D
         _targetTracker = GetNode<TargetTracker>("UINode/TargetTracker");
 
         // 2. 加载关卡数据
-        _levelData = _levelConfig.LoadLevel(1);
+        _currentLevelId = 1;
+        _levelData = _levelConfig.LoadLevel(_currentLevelId);
         if (_levelData == null)
         {
             GD.PrintErr("[GameManager] 关卡加载失败，中止启动");
@@ -145,17 +150,21 @@ public partial class GameManager : Node2D
         _uiManager = uiNode.GetNode<UIManager>("UIManager");
         _topBarUI = uiNode.GetNode<TopBarUI>("TopBarUI");
 
-        _uiManager.Init(winPanel, pauseMenu, feedbackUI);
-
         var targetLabel = uiNode.GetNode<Label>("TargetTracker/TargetLabel");
-        _topBarUI.Init(targetLabel, _levelData.TargetCount);
+        var stepsLabel = uiNode.GetNode<Label>("StepsLabel");
+        _topBarUI.Init(targetLabel, stepsLabel, _levelData.TargetCount);
 
         // FeedbackUI 的 ComboLabel 子节点
         var comboLabel = uiNode.GetNode<Label>("FeedbackUI/ComboLabel");
         feedbackUI.Init(comboLabel);
 
-        // 设置 WinPanel 和 PauseMenu 按钮回调
+        var losePanel = uiNode.GetNode<LosePanel>("LosePanel");
+        _uiManager.Init(winPanel, pauseMenu, feedbackUI, losePanel);
+
+        // 设置面板按钮回调
         winPanel.OnRestartRequested = () => { _uiManager.HideWinPanel(); ResetLevel(); };
+        winPanel.OnNextLevelRequested = () => { _uiManager.HideWinPanel(); NextLevel(); };
+        losePanel.OnRestartRequested = () => { _uiManager.HideLosePanel(); ResetLevel(); };
         pauseMenu.OnResumeRequested = () => { _uiManager.HidePauseMenu(); Resume(); };
         pauseMenu.OnRestartRequested = () => { _uiManager.HidePauseMenu(); ResetLevel(); };
 
@@ -239,25 +248,31 @@ public partial class GameManager : Node2D
 
         SetState(GameConstants.GameState.Processing);
 
-        // 道具点击触发（posA == posB）不消耗步数，普通交换和道具组合才消耗
-        bool isPowerupTap = isPowerupCombo && posA == posB;
-        if (!isPowerupTap)
+        try
         {
+            // 所有交换/触发都消耗 1 步
             _remainingSteps--;
+
+            GD.Print($"[GameManager] 有效交换 ({posA.Row},{posA.Col}) <-> ({posB.Row},{posB.Col}), isPowerupCombo={isPowerupCombo}, 剩余步数: {_remainingSteps}");
+
+            int chainCount = await _chainReaction.ProcessEliminationFlow(posA, posB);
+
+            _boardView.RefreshBoard();
+
+            // 更新 UI
+            _topBarUI.UpdateCount(_targetTrigger.GetCollectedCount(), _remainingSteps);
+            _uiManager.ShowFeedback(chainCount);
+
+            // 检查胜利/失败
+            OnEliminationComplete(chainCount);
         }
-
-        GD.Print($"[GameManager] 有效交换 ({posA.Row},{posA.Col}) <-> ({posB.Row},{posB.Col}), isPowerupCombo={isPowerupCombo}, 剩余步数: {_remainingSteps}");
-
-        int chainCount = await _chainReaction.ProcessEliminationFlow(posA, posB);
-
-        _boardView.RefreshBoard();
-
-        // 更新 UI
-        _topBarUI.UpdateCount(_targetTrigger.GetCollectedCount());
-        _uiManager.ShowFeedback(chainCount);
-
-        // 检查胜利/失败
-        OnEliminationComplete(chainCount);
+        catch (System.Exception ex)
+        {
+            GD.PrintErr($"[GameManager] 消除流程异常: {ex.Message}\n{ex.StackTrace}");
+            _boardView.RefreshBoard();
+            _topBarUI.UpdateCount(_targetTrigger.GetCollectedCount(), _remainingSteps);
+            OnEliminationComplete(0);
+        }
     }
 
     /// <summary>
@@ -275,7 +290,8 @@ public partial class GameManager : Node2D
         {
             SetState(GameConstants.GameState.Win);
             _swapController.Disable();
-            _uiManager.ShowWinPanel(_levelData.MaxSteps - _remainingSteps, chainCount);
+            bool isLastLevel = _currentLevelId >= MaxLevel;
+            _uiManager.ShowWinPanel(_levelData.MaxSteps - _remainingSteps, chainCount, isLastLevel);
             return;
         }
 
@@ -284,6 +300,7 @@ public partial class GameManager : Node2D
         {
             SetState(GameConstants.GameState.Lose);
             _swapController.Disable();
+            _uiManager.ShowLosePanel();
             return;
         }
 
@@ -318,7 +335,43 @@ public partial class GameManager : Node2D
         _targetTrigger.ResetCollectedCount();
         _boardManager.Init(_levelData, _elementFactory);
         _boardView.RefreshBoard();
-        _topBarUI.UpdateCount(0);
+        _topBarUI.UpdateCount(0, _remainingSteps);
+
+        ResolveInitialMatches();
+
+        SetState(GameConstants.GameState.Idle);
+        _swapController.Enable();
+    }
+
+    /// <summary>进入下一关。</summary>
+    public void NextLevel()
+    {
+        _currentLevelId++;
+        if (_currentLevelId > MaxLevel)
+        {
+            GD.Print("[GameManager] 没有更多关卡");
+            ResetLevel();
+            return;
+        }
+
+        GD.Print($"[GameManager] 进入下一关: {_currentLevelId}");
+        SetState(GameConstants.GameState.Loading);
+
+        _levelData = _levelConfig.LoadLevel(_currentLevelId);
+        if (_levelData == null)
+        {
+            GD.PrintErr("[GameManager] 下一关加载失败");
+            ResetLevel();
+            return;
+        }
+
+        _remainingSteps = _levelData.MaxSteps;
+        _targetTrigger.ResetCollectedCount();
+        _targetTracker.SetTotal(_levelData.TargetCount);
+        _boardManager.Init(_levelData, _elementFactory);
+        _boardView.RefreshBoard();
+        _topBarUI.SetTotalCount(_levelData.TargetCount);
+        _topBarUI.UpdateCount(0, _remainingSteps);
 
         ResolveInitialMatches();
 

@@ -97,7 +97,7 @@
 - 交换系统通知道具系统在匹配位置生成火箭 [swap-system.md]
 - 连锁反应系统接收消除信号，调用道具效果 [chain-reaction.md]
 - 火箭效果清除整行，包含行李箱位置 [powerup-system.md]
-- 目标触发系统检测同行/同列行李箱并收集 [target-trigger.md]
+- 目标触发系统检测相邻行李箱并收集 [target-trigger.md]
 - 数据流正确，无竞态条件
 
 **结果**: 通过

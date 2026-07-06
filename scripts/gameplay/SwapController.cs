@@ -239,7 +239,7 @@ public partial class SwapController : Node2D
             bool aIsPowerup = itemA != null && IsPowerupType(itemA.ElementType);
             bool bIsPowerup = itemB != null && IsPowerupType(itemB.ElementType);
 
-            // 道具组合检测：两个都是道具 → 不交换位置，直接回调
+            // 双道具组合：不交换数据，直接组合触发
             if (aIsPowerup && bIsPowerup)
             {
                 GD.Print($"[SwapController] 道具组合: ({posA.Row},{posA.Col}) + ({posB.Row},{posB.Col})");
@@ -261,12 +261,9 @@ public partial class SwapController : Node2D
             // 检测匹配
             var matches = _matchDetector.DetectAllMatches();
 
-            // 检查被交换的元素是否为道具
-            bool hasPowerupTrigger = aIsPowerup || bIsPowerup;
-
-            if (matches.Count > 0 || hasPowerupTrigger)
+            // 单道具+普通交换：道具一定触发（在交换后的位置）
+            if (matches.Count > 0 || aIsPowerup || bIsPowerup)
             {
-                // 有效交换
                 GD.Print("[SwapController] 有效交换");
                 if (_onValidSwap != null)
                     await _onValidSwap(posA, posB, false);

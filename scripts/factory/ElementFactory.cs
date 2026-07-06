@@ -73,6 +73,12 @@ public partial class ElementFactory : Node
             GD.PrintErr($"[ElementFactory] 未找到类型 {type} 的贴图");
         }
 
+        // 横向火箭的 Sprite 旋转 90 度以区分
+        if (type == GameConstants.ElementType.RocketH)
+        {
+            sprite.Rotation = Mathf.DegToRad(90f);
+        }
+
         item.AddChild(sprite);
         item.Init(type, row, col);
 

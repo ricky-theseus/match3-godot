@@ -24,8 +24,8 @@ public class TestItem
         switch (type)
         {
             case GameConstants.ElementType.Suitcase:
-                IsMovable = false;
-                IsEliminable = false;
+                IsMovable = true;
+                IsEliminable = true;
                 break;
             case GameConstants.ElementType.Bomb:
             case GameConstants.ElementType.RocketH:

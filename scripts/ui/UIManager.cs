@@ -8,26 +8,28 @@ public partial class UIManager : Node
     private WinPanel _winPanel;
     private PauseMenu _pauseMenu;
     private FeedbackUI _feedbackUI;
+    private LosePanel _losePanel;
 
     /// <summary>
     /// 初始化，注入依赖的 UI 组件。
     /// </summary>
-    public void Init(WinPanel winPanel, PauseMenu pauseMenu, FeedbackUI feedbackUI)
+    public void Init(WinPanel winPanel, PauseMenu pauseMenu, FeedbackUI feedbackUI, LosePanel losePanel)
     {
         _winPanel = winPanel;
         _pauseMenu = pauseMenu;
         _feedbackUI = feedbackUI;
+        _losePanel = losePanel;
         GD.Print("[UIManager] 初始化完成");
     }
 
     /// <summary>
-    /// 显示胜利面板，传入步数和连锁数作为统计信息。
+    /// 显示胜利面板。
     /// </summary>
-    public void ShowWinPanel(int totalSteps, int chainCount)
+    public void ShowWinPanel(int totalSteps, int chainCount, bool isGameComplete = false)
     {
         if (_winPanel == null) return;
-        _winPanel.Show(totalSteps, chainCount);
-        GD.Print("[UIManager] 显示胜利面板");
+        _winPanel.Show(totalSteps, chainCount, isGameComplete);
+        GD.Print($"[UIManager] 显示胜利面板 ({(isGameComplete ? "通关" : "关卡完成")})");
     }
 
     /// <summary>
@@ -70,5 +72,25 @@ public partial class UIManager : Node
         {
             _feedbackUI.ShowCombo(chainCount);
         }
+    }
+
+    /// <summary>
+    /// 显示失败面板。
+    /// </summary>
+    public void ShowLosePanel()
+    {
+        if (_losePanel == null) return;
+        _losePanel.ShowPanel();
+        GD.Print("[UIManager] 显示失败面板");
+    }
+
+    /// <summary>
+    /// 隐藏失败面板。
+    /// </summary>
+    public void HideLosePanel()
+    {
+        if (_losePanel == null) return;
+        _losePanel.Hide();
+        GD.Print("[UIManager] 隐藏失败面板");
     }
 }

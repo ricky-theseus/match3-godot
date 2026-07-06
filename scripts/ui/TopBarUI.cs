@@ -1,21 +1,22 @@
 using Godot;
 
 /// <summary>
-/// 顶部栏 UI：计数器显示 + 缩放动画。
-/// 对 TargetTracker 的增强，添加视觉反馈。
+/// 顶部栏 UI：计数器显示 + 步数显示 + 缩放动画。
 /// </summary>
 public partial class TopBarUI : Node
 {
     private Label _counterLabel;
+    private Label _stepsLabel;
     private int _collectedCount;
     private int _totalCount;
 
     /// <summary>
     /// 初始化，绑定 Label 并设置目标总数。
     /// </summary>
-    public void Init(Label counterLabel, int totalCount)
+    public void Init(Label counterLabel, Label stepsLabel, int totalCount)
     {
         _counterLabel = counterLabel;
+        _stepsLabel = stepsLabel;
         _totalCount = totalCount;
         _collectedCount = 0;
         UpdateDisplay();
@@ -23,12 +24,22 @@ public partial class TopBarUI : Node
     }
 
     /// <summary>
-    /// 更新已收集计数，刷新显示并播放缩放动画。
+    /// 更新目标总数（切换关卡时使用）。
     /// </summary>
-    public void UpdateCount(int collected)
+    public void SetTotalCount(int totalCount)
+    {
+        _totalCount = totalCount;
+        UpdateDisplay();
+    }
+
+    /// <summary>
+    /// 更新已收集计数和剩余步数，刷新显示并播放缩放动画。
+    /// </summary>
+    public void UpdateCount(int collected, int remainingSteps)
     {
         _collectedCount = collected;
         UpdateDisplay();
+        UpdateSteps(remainingSteps);
         PlayScaleAnimation();
     }
 
@@ -40,6 +51,14 @@ public partial class TopBarUI : Node
         if (_counterLabel != null)
         {
             _counterLabel.Text = $"{_collectedCount} / {_totalCount}";
+        }
+    }
+
+    private void UpdateSteps(int remaining)
+    {
+        if (_stepsLabel != null)
+        {
+            _stepsLabel.Text = $"步数: {remaining}";
         }
     }
 

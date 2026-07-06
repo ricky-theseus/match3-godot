@@ -137,7 +137,7 @@ public record struct GridPosition(int Row, int Col);
 /// </summary>
 public class MatchGroup
 {
-    public enum MatchDirection { Horizontal, Vertical }
+    public enum MatchDirection { Horizontal, Vertical, Square }
     public MatchDirection Direction { get; set; }
     public GameConstants.ElementType ElementType { get; set; }
     public List<GridPosition> Positions { get; set; } = new();
